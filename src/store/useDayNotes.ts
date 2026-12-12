@@ -20,16 +20,17 @@ export default function useDayNotes() {
         fetchCallback?.();
 	}
 
-	function updateNotes(notes: string) {
+	async function updateNotes(notes: string) {
 		LoggingService.log("updating notes...");
-		storageService.updateNotes(selectedDay.value, notes);
+		await storageService.updateNotes(selectedDay.value, notes);
 	}
 
 	watch(selectedDay, () => fetchNotes(), { immediate: true });
 
 	return {
 		notes,
-        onNotesFetched,
+		fetchNotes,
+		onNotesFetched,
 		updateNotes,
 	};
 }

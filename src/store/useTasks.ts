@@ -5,6 +5,7 @@ import { ITask } from "@/core/interfaces/entities/ITask";
 import { DateTime } from "luxon";
 import { TaskStatusEnum } from "@/core/enums/taskStatusEnum";
 import useMonthlyGoals from "./useMonthlyGoals";
+import { notifyTasksChanged } from "@/composables/useSync";
 
 const tasks = reactive<ITask[]>([]);
 
@@ -22,6 +23,7 @@ export default function useTasks() {
 		LoggingService.log("creating task...", task);
 		task.id = await storageService.createTask(task);
 		tasks.push(task);
+		notifyTasksChanged();
 	}
 
 	async function updateTask(id: number | undefined, task: ITask) {
@@ -31,6 +33,7 @@ export default function useTasks() {
 		if (!oldTask) return;
 		Object.assign(oldTask, task);
 		await storageService.updateTask(id, task);
+		notifyTasksChanged();
 	}
 
 	async function completeTask(task: ITask) {
@@ -64,6 +67,7 @@ export default function useTasks() {
 		tasks.splice(index, 1);
 		LoggingService.log("deleting task...", id);
 		await storageService.deleteTask(id);
+		notifyTasksChanged();
 		const taskGoal = monthlyGoals.find(g => g.id === task.goal);
         if (taskGoal) await updateGoalPoints(taskGoal, -task.points);
 	}

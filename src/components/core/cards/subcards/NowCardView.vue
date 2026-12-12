@@ -131,6 +131,46 @@ function handleClosePopover() {
 		<div class="border-t border-primary/0 m-1 w-4/5"></div>
 		<!-- BODY -->
 		<div class="flex-1 flex justify-center gap-3.5 px-2 py-1 overflow-hidden w-full">
+			<!-- NOTES & COMPLETED TASKS -->
+			<div class="w-1/3 h-full flex flex-col gap-2">
+				<div class="w-full relative p-1.5 pb-0 flex flex-col gap-0.5 h-full border border-muted-foreground/85 border-dashed rounded-sm text-muted-foreground text-sm">
+					<div class="flex items-center gap-1.5">
+						<NotepadTextIcon class="size-4" />
+						<p class="font-semibold">Notes</p>
+					</div>
+					<div class="flex-1">
+						<textarea
+							@focusout="updateSessionNotes"
+							v-if="currentSession"
+							v-model="currentSession.notes"
+							:spellcheck="false"
+							class="w-full resize-none outline-none h-full scroll-hidden"
+							placeholder="Session Notes..."
+						/>
+						<p v-else>- No Session -</p>
+					</div>
+					<!-- <div class="absolute rounded-sm inset-0 bg-gradient-to-b from-transparent from-75% to-background/75 pointer-events-none" /> -->
+				</div>
+				<div class="relative p-1.5 h-full flex flex-col gap-0.5 border border-muted-foreground/85 border-dashed rounded-sm text-muted-foreground overflow-hidden text-sm">
+					<div class="flex items-center gap-1.5">
+						<ListCheckIcon class="size-4" />
+						<p class="font-semibold">Completed</p>
+						<span class="bg-muted/50 text-xs mx-1 flex items-center justify-center rounded-full size-5">
+							{{ completedSessionsTasks.length }}
+						</span>
+					</div>
+					<TransitionGroup name="auto" tag="ul" class="flex-1 overflow-auto scroll-hidden relative">
+						<template v-if="completedSessionsTasks.length">
+							<li v-for="task in completedSessionsTasks" :key="task.id" class="flex items-center gap-2 px-1 py-0.5">
+								<CheckCheckIcon class="size-3" />
+								<span class="flex-1 text-sm text-muted-foreground line-through truncate">{{ task.title }}</span>
+							</li>
+						</template>
+						<li v-else class="text-muted-foreground/85" key="else">- Empty -</li>
+					</TransitionGroup>
+					<div class="absolute rounded-sm inset-0 bg-gradient-to-b from-transparent from-75% to-background/75 pointer-events-none" />
+				</div>
+			</div>
 			<!-- TASKS -->
 			<TransitionGroup @contextmenu.prevent name="auto" tag="ul" class="flex-1 select-none relative overflow-hidden p-0.5">
 				<li v-for="task in focusedTasks" :key="task.id" class="h-1/3 pb-3">
@@ -178,46 +218,6 @@ function handleClosePopover() {
 					</button>
 				</li>
 			</TransitionGroup>
-			<!-- NOTES & COMPLETED TASKS -->
-			<div class="w-1/3 h-full flex flex-col gap-2">
-				<div class="w-full relative p-1.5 pb-0 flex flex-col gap-0.5 h-full bg-muted/25 border border-muted-foreground/85 border-dashed rounded-sm text-muted-foreground text-sm">
-					<div class="flex items-center gap-1.5">
-						<NotepadTextIcon class="size-4" />
-						<p class="font-semibold">Notes</p>
-					</div>
-					<div class="flex-1">
-						<textarea
-							@focusout="updateSessionNotes"
-							v-if="currentSession"
-							v-model="currentSession.notes"
-							:spellcheck="false"
-							class="w-full resize-none outline-none h-full scroll-hidden"
-							placeholder="Session Notes..."
-						/>
-						<p v-else>- No Session -</p>
-					</div>
-					<div class="absolute rounded-sm inset-0 bg-gradient-to-b from-transparent from-75% to-background/75 pointer-events-none" />
-				</div>
-				<div class="relative p-1.5 h-full flex flex-col gap-0.5 border border-muted-foreground/85 border-dashed rounded-sm text-muted-foreground overflow-hidden text-sm">
-					<div class="flex items-center gap-1.5">
-						<ListCheckIcon class="size-4" />
-						<p class="font-semibold">Completed</p>
-						<span class="bg-muted/50 text-xs mx-1 flex items-center justify-center rounded-full size-5">
-							{{ completedSessionsTasks.length }}
-						</span>
-					</div>
-					<TransitionGroup name="auto" tag="ul" class="flex-1 overflow-auto scroll-hidden relative">
-						<template v-if="completedSessionsTasks.length">
-							<li v-for="task in completedSessionsTasks" :key="task.id" class="flex items-center gap-2 px-1 py-0.5">
-								<CheckCheckIcon class="size-3" />
-								<span class="flex-1 text-sm text-muted-foreground line-through truncate">{{ task.title }}</span>
-							</li>
-						</template>
-						<li v-else class="text-muted-foreground/85" key="else">- Empty -</li>
-					</TransitionGroup>
-					<div class="absolute rounded-sm inset-0 bg-gradient-to-b from-transparent from-75% to-background/75 pointer-events-none" />
-				</div>
-			</div>
 		</div>
 	</div>
 </template>

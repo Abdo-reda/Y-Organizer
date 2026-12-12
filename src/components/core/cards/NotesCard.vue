@@ -57,7 +57,7 @@ onBeforeMount(() => {
         </template>
         <template #default>
             <div
-                class="p-4 h-full rounded-lg hover:bg-primary/8 transition-colors duration-300 cursor-text focus-within:bg-primary/8">
+                class="p-4 h-full rounded-lg hover:bg-primary/5 transition-colors duration-300 cursor-text focus-within:bg-primary/5">
                 <EditorContent autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                     :editor="editor" class="w-full h-full" />
             </div>
