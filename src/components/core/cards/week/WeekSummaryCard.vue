@@ -82,11 +82,12 @@ const topActivites = computed(() =>
 	<Card class="gap-0 !overflow-hidden py-4 w-full">
 		<CardContent class="flex-1 px-4 pt-2 overflow-hidden flex flex-col gap-4">
 			<div class="flex items-center justify-between">
-                <h2 class="text-2xl font-semibold">Summary <span class="text-sm text-muted-foreground">{{ `${startOfWeek.monthShort} ${startOfWeek.day} - ${endOfWeek.monthShort} ${endOfWeek.day}` }}</span> </h2>
+                <h2 class="text-2xl font-semibold">Summary </h2>
+				<span class="text-sm text-muted-foreground">{{ `${startOfWeek.monthShort} ${startOfWeek.day} - ${endOfWeek.monthShort} ${endOfWeek.day}` }}</span>
 			</div>
 
 			<div class="rounded-md bg-primary/10 p-3 flex items-center justify-center gap-2">
-				<p class="text-center text-sm text-muted-foreground">You are <span class="font-semibold text-primary"> more amazing </span> than last week</p>
+				<p class="text-center text-sm text-muted-foreground">You are <span class="font-semibold text-primary"> doing great! </span> keep at it</p>
 				<PartyPopperIcon class="size-3 inline text-primary" />
 			</div>
 

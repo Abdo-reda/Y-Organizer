@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// import PomodoroTimer from "@/components/core/PomodoroTimer.vue";
 import TaskFormPopover from "@/components/popovers/TaskFormPopover.vue";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -140,6 +141,9 @@ async function toggleFullscreen() {
 						</Button>
 					</div>
 				</div>
+				<!-- <div class="flex size-56 shrink-0 items-center justify-center">
+					<PomodoroTimer />
+				</div> -->
 				<TransitionGroup @contextmenu.prevent name="auto" tag="ul" class="space-y-4 flex-1 select-none relative">
 					<li
 						v-for="task in allSessionTasks"

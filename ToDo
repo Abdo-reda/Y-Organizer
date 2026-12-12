@@ -1,30 +1,34 @@
-//---- MVP
-- Simple Settings --> AutoUpdates & Version number
-
 //---- Additional Features
 - Focus Mode
-- More robust Settings 
-- Gratitude card
 - Popup for the now card... (small window)
+- hold and drag over slots to add a session that spans multiple slots
+- Monthly view
+- Better handling of tasks and categories of tasks and maybe a task view
+- Better hanling of monthly goals maybe?
 
 //------ Enhancements
-- Summary Card //now card become a summary card in other days.
-- Sounds & Audio... simple feedback & maybe toasts and sonnets
-- Removing sessions is not animated. maybe you need to remove widget first?
-- autostartup?
-- proper settings?
-- loading behaviour?
-- UNIFY shadows, rounded, percentages, and so on ...
-- All stores, will wait for the other stores as dependencies and will not import their own...
-- Add a smooth transition for cards when changing the day
-- Add toasts/sonnets
-- Restructure header or add animation for the date popup when it changes position
-- Add ability to zoom in schedule and control things up to 10+ minutes
-- Activites could have icons, you pick one of the many icons.... could be neat, but annoying
-- Anything taht uses primary, could have a common class, with transition colors?
+- FEATURE: show task completion counts directly on session blocks.
+- FEATURE: in weekly view, allow the dragging of sessions between different days
+- FEATURE: a way to maximus teh ntoes card (make it a popup maybe that take the whole page.)
+- FEATURE: a way to duplicate and clone sessions
+- FEATURE: Sounds & Audio... simple feedback & maybe toasts and sonnets
+- ENHANCEMENT: Removing sessions is not animated. maybe you need to remove widget first?
+- FEATURE: autostartup?
+- FEATURE: proper settings? / More robust Settings  //what does that mean though
+- ENHANCEMENT: loading behaviour?
+- CLEANUP: UNIFY shadows, rounded, percentages, and so on ...
+- CLEANUP: All stores, will wait for the other stores as dependencies and will not import their own...
+- ENHANCEMENT: Add a smooth transition for cards when changing the day
+- FEATURE: Add toasts/sonnets
+- ENHANCEMENT: Restructure header or add animation for the date popup when it changes position
+- FEATURE: Add ability to zoom in schedule and control things up to 10+ minutes
+- FEATURE: Activites could have icons, you pick one of the many icons.... could be neat, but annoying
+- CLEANUP: Anything that uses primary, could have a common class, with transition colors?
+- ACCESSIBILITY: Add small butotn actions on to do list maybe, something like the outlook email, action icons on the top left
 
 
 //----- Ideas
+- an emtions card ... tracking metions like how we feel application
 - reflections/learnings card
 - game of life card
 - snake card

@@ -20,20 +20,37 @@ const { currentSession } = useDaySessions();
 const isToday = computed(() => selectedDay.value.hasSame(DateTime.now(), "day"));
 const appWindow = isTauri() ? getCurrentWindow() : undefined;
 
-function togglePopup() {
+const POPUP_LABEL = "now-popup";
+
+async function togglePopup() {
 	if (!appWindow) return;
 
-	const webview = new WebviewWindow("now-popup", {
-		url: "/now-popup", 
-		title: "Y-Organizer Popup",
-		width: 400,
-		height: 300,
+	const existing = await WebviewWindow.getByLabel(POPUP_LABEL);
+	if (existing) {
+		await existing.close();
+		return;
+	}
+
+	const webview = new WebviewWindow(POPUP_LABEL, {
+		url: "/now-popup",
+		title: "Y — Now",
+		width: 300,
+		height: 100,
+		minWidth: 300,
+		minHeight: 100,
+		maxWidth: 300,
+		maxHeight: 100,
 		alwaysOnTop: true,
 		decorations: false,
 		transparent: true,
+		shadow: false,
+		fullscreen: false,
+		maximizable: false,
+		resizable: false,
+		zoomHotkeysEnabled: false,
+		skipTaskbar: true,
 	});
 
-	// Helpful for debugging why it "didn't work"
 	webview.once("tauri://error", (e) => {
 		console.error("Window failed to open:", e);
 	});

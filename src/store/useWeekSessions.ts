@@ -16,6 +16,31 @@ export default function useWeekSessions() {
 		}
 	}
 
+	async function createSession(session: ISession, dayIndex: number): Promise<number | undefined> {
+		LoggingService.log("creating session...", session);
+		session.id = await storageService.createSession(session);
+		sessions[dayIndex].push(session);
+		return session.id;
+	}
+
+	async function updateSession(id: number | undefined, session: ISession, dayIndex: number) {
+		if (id === undefined) return;
+		LoggingService.log("updating session...", session);
+		const oldSession = sessions[dayIndex].find((item) => item.id === id);
+		if (!oldSession) return;
+		Object.assign(oldSession, session);
+		await storageService.updateSession(id, session);
+	}
+
+	async function deleteSession(id: number | undefined, dayIndex: number) {
+		if (id === undefined) return;
+		const index = sessions[dayIndex].findIndex((session) => session.id === id);
+		if (index === -1) return;
+		sessions[dayIndex].splice(index, 1);
+		LoggingService.log("deleting session...", id);
+		await storageService.deleteSession(id);
+	}
+
 	function initSessions() {
 		for (let i = 0; i < 7; i++) {
 			sessions[i].length = 0;
@@ -25,5 +50,8 @@ export default function useWeekSessions() {
 	return {
 		sessions,
 		fetchSessions,
+		createSession,
+		updateSession,
+		deleteSession,
 	};
 }

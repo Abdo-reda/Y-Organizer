@@ -1,154 +1,153 @@
-<script setup>
-import { ref, computed } from 'vue'
-import { CheckIcon, CheckCheckIcon, PlusIcon } from 'lucide-vue-next'
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
-import { Button } from '@/components/ui/button'
+<script setup lang="ts">
+import PomodoroTimer from "@/components/core/PomodoroTimer.vue";
+import { Button } from "@/components/ui/button";
+import { NowTaskStatusOrder, TaskStatusEnum } from "@/core/enums/taskStatusEnum";
+import { getDefaultSessionTask, ITask } from "@/core/interfaces/entities/ITask";
+import { useCurrentTime } from "@/store/useCurrentTime";
+import { useSessionSync } from "@/composables/useSync";
+import useDaySessions from "@/store/useDaySessions";
+import useDayState from "@/store/useDayState";
+import useSettings from "@/store/useSettings";
+import useTasks from "@/store/useTasks";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { CheckIcon, PlusIcon, XIcon, ZapIcon } from "lucide-vue-next";
+import { computed, onMounted, ref, watch, watchEffect } from "vue";
 
-const currentSession = ref({
-	activity: 'Development',
-	title: 'Build Components',
-	startTime: { toFormat: () => '9:00 AM' },
-	endTime: { toFormat: () => '11:00 AM' },
-	notes: '',
-})
+const { currentTime } = useCurrentTime();
+const { selectedDay } = useDayState();
+const { currentSession, fetchSessions } = useDaySessions();
+const { tasks, createTask, updateTask, deleteTask, completeTask } = useTasks();
+const { settings } = useSettings();
 
-const settings = ref({
-	DATE_FORMAT: 'h:mm a',
-})
+const newTitle = ref("");
+const popupWindow = isTauri() ? getCurrentWebviewWindow() : undefined;
 
-const allTasks = ref([
-	{ id: 1, title: 'Create button component', description: 'Build reusable button', status: 'ACTIVE' },
-	{ id: 2, title: 'Add styling', description: 'Apply Tailwind', status: 'PENDING' },
-	{ id: 3, title: 'Test responsiveness', status: 'PENDING' },
-	{ id: 4, title: 'Update docs', status: 'COMPLETED' },
-])
+const remainingTime = computed(() => (currentSession.value ? Math.ceil(currentSession.value.endTime.diff(currentTime.value, "minutes", { conversionAccuracy: "casual" }).minutes) : 0));
 
-const TaskStatusEnum = {
-	ACTIVE: 'ACTIVE',
-	PENDING: 'PENDING',
-	COMPLETED: 'COMPLETED',
+const sessionTasks = computed(() => {
+	if (!currentSession.value) return [];
+	return tasks.filter((t) => t.session === currentSession.value?.id).sort((a, b) => NowTaskStatusOrder[a.status] - NowTaskStatusOrder[b.status]);
+});
+
+const activeTask = computed(() => sessionTasks.value.find((t) => t.status === TaskStatusEnum.ACTIVE));
+
+useSessionSync(() => fetchSessions(selectedDay.value));
+
+// Keep one task in focus when the session has pending tasks.
+watchEffect(() => {
+	if (!activeTask.value) {
+		const firstPendingTask = sessionTasks.value.find((task) => task.status === TaskStatusEnum.PENDING);
+		if (firstPendingTask) setAutoActiveTask(firstPendingTask);
+	}
+});
+
+onMounted(async () => {
+	await fetchSessions(selectedDay.value);
+});
+
+watch(selectedDay, (day) => fetchSessions(day));
+
+function setAutoActiveTask(task: ITask) {
+	task.status = TaskStatusEnum.ACTIVE;
+	updateTask(task.id, task);
 }
 
-const activeTask = computed(() => allTasks.value.find(t => t.status === TaskStatusEnum.ACTIVE))
-const otherTasks = computed(() => allTasks.value.filter(t => t.status !== TaskStatusEnum.ACTIVE))
-const suggestedTasks = ref([])
-const editTask = ref(null)
-
-const handleTaskPrimary = (event, task) => {
-	// Handle task interaction
+function markTaskCompleted(task: ITask) {
+	completeTask(task);
 }
 
-const markTaskCompleted = (task) => {
-	task.status = TaskStatusEnum.COMPLETED
-}
-
-const handleCreateTask = (newTask) => {
-	allTasks.value.push(newTask)
-}
-
-const handleUpdateTask = (updatedTask) => {
-	const index = allTasks.value.findIndex(t => t.id === updatedTask.id)
-	if (index > -1) {
-		allTasks.value[index] = updatedTask
+function handleTaskSecondary(event: MouseEvent, task: ITask) {
+	if (event.altKey) {
+		deleteTask(task.id);
+	} else {
+		updateTask(task.id, { ...task, session: null, status: TaskStatusEnum.PENDING });
 	}
 }
 
-import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
-import TaskFormPopover from '@/components/popovers/TaskFormPopover.vue'
+function addTask() {
+	const title = newTitle.value.trim();
+	if (!title || !currentSession.value) return;
+	createTask({ ...getDefaultSessionTask(currentSession.value), title });
+	newTitle.value = "";
+}
 
-const appWindow = getCurrentWebviewWindow();
-const isPinned = ref(true);
-
-async function togglePin() {
-  isPinned.value = !isPinned.value;
-  await appWindow.setAlwaysOnTop(isPinned.value);
-};
-
+async function closePopup() {
+	await popupWindow?.close();
+}
 </script>
 
-
 <template>
-	<div class="flex gap-6 h-full p-6 bg-background">
-		<!-- Left Side: Pomodoro Timer -->
-		<div class="flex flex-col items-center justify-center">
+	<div data-tauri-drag-region class="group relative flex h-full min-h-0 items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-2 shadow-lg backdrop-blur-sm">
+		<!-- Window controls: top-right corner, shown on hover -->
+		<div v-if="popupWindow" class="app-no-drag absolute right-1.5 top-1.5 z-30 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+			<span class="text-xs tabular-nums text-muted-foreground/80">{{ currentTime.toFormat(settings.DATE_FORMAT) }}</span>
+			<Button @click="closePopup" variant="ghost" size="icon" class="size-5">
+				<XIcon class="size-3" />
+			</Button>
+		</div>
+
+		<!-- Timer -->
+		<div class="app-no-drag flex size-20 shrink-0 items-center justify-center">
 			<PomodoroTimer />
 		</div>
 
-		<!-- Right Side: Session Info & Tasks -->
-		<div class="flex-1 flex flex-col gap-4 overflow-hidden">
-			<!-- Session Header -->
-			<div class="flex flex-col gap-2 pb-4 border-b border-muted">
-				<p class="text-3xl font-extrabold text-primary capitalize">{{ currentSession?.activity ?? "FREE SLOT" }}</p>
-				<p class="text-xl font-semibold text-primary/75 capitalize">{{ currentSession?.title ?? "No Active Session" }}</p>
-				<div v-if="currentSession" class="text-sm text-muted-foreground">
-					<span> {{ currentSession.startTime.toFormat(settings.DATE_FORMAT) }} - {{ currentSession.endTime.toFormat(settings.DATE_FORMAT) }} </span>
+		<!-- Session and active task -->
+		<div v-auto-animate class="flex min-w-0 flex-1 select-none flex-col gap-1">
+			<div key="info" class="min-w-0">
+				<div class="flex items-center gap-2">
+					<p class="min-w-0 truncate text-sm font-extrabold text-primary" :class="{ capitalize: currentSession }">
+						{{ currentSession?.activity ?? "Free slot" }}
+					</p>
+					<p class="truncate text-xs font-semibold text-primary/75" :class="{ capitalize: currentSession }">
+						{{ currentSession?.title ?? "No session in progress" }}
+					</p>
+				</div>
+				<div v-if="currentSession" class="flex items-baseline gap-1 text-xs leading-tight text-muted-foreground">
+					<span class="truncate"> {{ currentSession.startTime.toFormat(settings.DATE_FORMAT) }} – {{ currentSession.endTime.toFormat(settings.DATE_FORMAT) }} </span>
+					<span v-if="remainingTime">
+						<span class="text-primary font-semibold">
+							<span v-if="remainingTime >= 60"> {{ Math.floor(remainingTime / 60) }}h </span>
+							{{ remainingTime % 60 }}m
+						</span>
+						left
+					</span>
 				</div>
 			</div>
 
-			<!-- Active Task (Large) -->
-			<div v-if="activeTask" class="p-4 rounded-md ring-2 ring-primary bg-primary/5">
-				<div class="flex items-center gap-3">
-					<Button @click.stop="markTaskCompleted(activeTask)" variant="ghost" size="icon" class="text-foreground size-6 border border-foreground">
-						<CheckIcon class="size-4" />
+			<template v-if="currentSession">
+				<div v-if="activeTask" key="task" @contextmenu.prevent="handleTaskSecondary($event, activeTask)" class="relative bg-accent flex h-8 items-center gap-2 rounded-md px-1 ring ring-primary">
+					<Button
+						@click.stop="markTaskCompleted(activeTask)"
+						variant="ghost"
+						size="icon"
+						class="size-6 app-no-drag shrink-0 border border-muted-foreground/85 text-muted-foreground/85"
+					>
+						<CheckIcon class="size-3.5" />
 					</Button>
-					<div class="flex-1">
-						<div class="text-lg font-bold text-foreground">{{ activeTask.title }}</div>
-						<div v-if="activeTask.description" class="text-sm text-muted-foreground mt-1">{{ activeTask.description }}</div>
+					<p class="min-w-0 flex-1 truncate pr-4 text-sm font-semibold text-foreground/75">{{ activeTask.title }}</p>
+					<div class="absolute right-2 top-1/2 -translate-y-1/2">
+						<ZapIcon class="size-3 fill-primary stroke-transparent" />
+						<div class="absolute top-0 size-3 animate-ping rounded-full bg-primary/50"></div>
 					</div>
 				</div>
-			</div>
 
-			<!-- Other Tasks (Accordion) -->
-			<Accordion type="single" class="flex-1" collapsible>
-				<AccordionItem
-					value="other_tasks"
-					class="!border-1 bg-muted/30 border-dashed rounded-md"
+				<div
+					v-if="!activeTask"
+					key="add"
+					class="app-no-drag flex h-8 items-center gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 px-2 text-muted-foreground/75 transition-colors focus-within:border-primary focus-within:text-primary hover:border-primary hover:text-primary"
 				>
-					<AccordionTrigger class="px-4 text-foreground/75 hover:text-primary transition-colors">
-						<span class="flex items-center gap-2">Other Tasks ({{ otherTasks.length }})</span>
-					</AccordionTrigger>
-					<AccordionContent>
-						<div class="space-y-2 px-4 py-2">
-							<div
-								v-for="task in otherTasks"
-								:key="task.id"
-								@click="handleTaskPrimary($event, task)"
-								class="p-3 flex items-center gap-2 rounded-md ring-1 ring-muted-foreground/25 cursor-pointer hover:ring-primary/50 transition-all bg-background"
-								:class="{
-									'opacity-75 line-through': task.status === TaskStatusEnum.COMPLETED,
-								}"
-							>
-								<Button v-if="task.status !== TaskStatusEnum.COMPLETED" @click.stop="markTaskCompleted(task)" variant="ghost" size="icon" class="text-foreground size-5 border border-foreground">
-									<CheckIcon class="size-3" />
-								</Button>
-								<div v-else class="size-5 flex items-center justify-center bg-primary rounded-full">
-									<CheckCheckIcon class="size-3 text-background" />
-								</div>
-								<div class="flex-1 min-w-0">
-									<div class="text-sm text-foreground truncate">{{ task.title }}</div>
-								</div>
-							</div>
-						</div>
-					</AccordionContent>
-				</AccordionItem>
-			</Accordion>
-
-			<!-- Add Task Accordion -->
-			<Accordion type="single" collapsible>
-				<AccordionItem
-					:disabled="!currentSession"
-					value="task_form"
-					class="!border-1 bg-background border-dashed shadow-sm has-[.trigger:hover]:border-primary rounded-md transition-colors"
-				>
-					<AccordionTrigger class="trigger px-4 text-foreground/75 hover:text-primary transition-colors">
-						<span v-if="currentSession" class="flex items-center gap-2"> <PlusIcon class="size-4" /> Add Task </span>
-						<span v-else> - No Session - </span>
-					</AccordionTrigger>
-					<AccordionContent>
-						<TaskFormPopover class="px-4 py-0.5" :existingTask="editTask" :suggestedTasks="suggestedTasks" @create="handleCreateTask" @update="handleUpdateTask" />
-					</AccordionContent>
-				</AccordionItem>
-			</Accordion>
+					<PlusIcon class="size-4 shrink-0" />
+					<input
+						v-model="newTitle"
+						@keydown.enter="addTask"
+						type="text"
+						:spellcheck="false"
+						placeholder="Add Task"
+						class="min-w-0 flex-1 select-text bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
+					/>
+				</div>
+			</template>
 		</div>
 	</div>
 </template>

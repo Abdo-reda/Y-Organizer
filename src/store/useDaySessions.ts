@@ -4,6 +4,8 @@ import { LoggingService } from "@/core/services/loggingService";
 import { ISession } from "@/core/interfaces/entities/ISession";
 import { useCurrentTime } from "@/store/useCurrentTime";
 import { DateTime } from "luxon";
+import { notifySessionsChanged } from "@/composables/useSync";
+
 
 const sessions = reactive<ISession[]>([]);
 let removeSessionCallback: (id: number) => void = () => {};
@@ -24,6 +26,7 @@ export default function useDaySessions() {
 		LoggingService.log("creating session...", session);
 		session.id = await storageService.createSession(session);
 		sessions.push(session);
+		notifySessionsChanged();
 		return session.id;
 	}
 
@@ -33,6 +36,7 @@ export default function useDaySessions() {
 		const oldSession = sessions.find((s) => s.id === id);
 		if (oldSession) Object.assign(oldSession, session);
 		await storageService.updateSession(id, session);
+		notifySessionsChanged();
 	}
 
 	async function deleteSession(id: number | undefined) {
@@ -42,6 +46,7 @@ export default function useDaySessions() {
 		if (index > -1) sessions.splice(index, 1);
 		LoggingService.log("deleting sessions...", id);
 		await storageService.deleteSession(id);
+		notifySessionsChanged();
 	}
 
 	function removeActivitySessions(activity: string) {

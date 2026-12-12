@@ -6,7 +6,7 @@ import { useCurrentTime } from "@/store/useCurrentTime";
 import { computed, ref } from "vue";
 import { CalendarDate, parseDate } from "@internationalized/date";
 import useDayState from "@/store/useDayState";
-import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, LockIcon, MoonIcon, SunIcon, SunMoonIcon, UnlockIcon, XIcon } from "lucide-vue-next";
+import { CalendarDaysIcon, CalendarIcon, CalendarRangeIcon, ChevronLeftIcon, ChevronRightIcon, LockIcon, MoonIcon, SunIcon, SunMoonIcon, UnlockIcon, XIcon } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { isTauri } from "@tauri-apps/api/core";
@@ -15,6 +15,7 @@ import AboutDialog from "@/components/dialogs/AboutDialog.vue";
 import useSettings from "@/store/useSettings";
 import { getNextTheme, SettingsCodeEnum } from "@/core/enums/settingsCodeEnum";
 import SettingsDialog from "@/components/dialogs/SettingsDialog.vue";
+import { TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 
 //TODO: ENHANCEMENT: animation when chaning the day and the popover keeps moving when you change hte day, either animate it, or make the anchor static and doesnt change, or redesign this part.. figure something out.
 
@@ -23,6 +24,11 @@ const { selectedDay } = useDayState();
 const openAbout = ref(false);
 const openSettings = ref(false);
 const relativeDate = computed(() => selectedDay.value.toRelativeCalendar());
+const headerTitle = computed(() => {
+	if (appView.value === "day") return relativeDate.value;
+	if (appView.value === "week") return `Week ${selectedDay.value.weekNumber}`;
+	return selectedDay.value.toFormat("LLLL yyyy");
+});
 const isoDate = computed(() => selectedDay.value.toISODate());
 const dateDayName = computed(() => selectedDay.value.weekdayLong);
 const { formattedTime } = useCurrentTime();
@@ -46,9 +52,6 @@ function switchTheme() {
     updateSetting(SettingsCodeEnum.THEME, getNextTheme(settings.THEME));
 }
 
-function switchView() {
-    appView.value = appView.value === 'day' ? 'week' : 'day'
-}
 
 function toggleFormat() {
     updateSetting(SettingsCodeEnum.DATE_FORMAT, settings.DATE_FORMAT === 'HH:mm' ? 'hh:mm' : 'HH:mm')
@@ -62,12 +65,10 @@ function setToday() {
     selectedDay.value = DateTime.now();
 }
 
-function prevDate() {
-    selectedDay.value = selectedDay.value.minus({ day: appView.value === 'day' ? 1 : 7 })
-}
-
-function nextDate() {
-    selectedDay.value = selectedDay.value.plus({ day: appView.value === 'day' ? 1 : 7 })
+function changeDate(direction: -1 | 1) {
+	if (appView.value === "day") selectedDay.value = selectedDay.value.plus({ day: direction });
+	else if (appView.value === "week") selectedDay.value = selectedDay.value.plus({ day: direction * 7 });
+	else selectedDay.value = selectedDay.value.plus({ month: direction });
 }
 
 </script>
@@ -92,14 +93,14 @@ function nextDate() {
         <div data-tauri-drag-region class="flex flex-1 items-center justify-center gap-2">
             <div class="flex items-end relative">
                 <div class="flex items-center gap-0 hover:gap-2 transition-all group">
-                    <Button @click="prevDate" variant="ghost"
+                    <Button @click="changeDate(-1)" variant="ghost"
                         class="hover:bg-transparent dark:hover:bg-transparent app-no-drag w-3 opacity-0 group-hover:opacity-100">
                         <ChevronLeftIcon />
                     </Button>
                     <h1 @click="setToday" class="text-4xl font-bold text-primary capitalize transition-colors">
-                        {{ appView === 'day' ? relativeDate : `Week ${selectedDay.weekNumber}` }}
+                        {{ headerTitle }}
                     </h1>
-                    <Button @click="nextDate" variant="ghost"
+                    <Button @click="changeDate(1)" variant="ghost"
                         class="hover:bg-transparent dark:hover:bg-transparent app-no-drag w-3 opacity-0 group-hover:opacity-100">
                         <ChevronRightIcon />
                     </Button>
@@ -119,10 +120,19 @@ function nextDate() {
         </div>
         <div data-tauri-drag-region class="flex justify-end items-center px-2 gap-6">
             <div class="flex items-center">
-                <Button @click="switchView" variant="ghost" size="icon"
-                    class="text-muted-foreground/85 app-no-drag hover:bg-transparent">
-                    <CalendarDaysIcon />
-                </Button>
+                <TabsRoot v-model="appView" class="app-no-drag">
+                    <TabsList class="flex items-center rounded-md border border-muted-foreground/25 p-0.5">
+                        <TabsTrigger value="day" title="Day" class="app-no-drag rounded-sm p-1.5 text-muted-foreground/85 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                            <CalendarIcon class="size-4" />
+                        </TabsTrigger>
+                        <TabsTrigger value="week" title="Week" class="app-no-drag rounded-sm p-1.5 text-muted-foreground/85 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                            <CalendarDaysIcon class="size-4" />
+                        </TabsTrigger>
+                        <TabsTrigger value="month" title="Month" class="app-no-drag rounded-sm p-1.5 text-muted-foreground/85 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                            <CalendarRangeIcon class="size-4" />
+                        </TabsTrigger>
+                    </TabsList>
+                </TabsRoot>
                 <!-- TODO: remove this and put it in settings. -->
                 <Button @click="switchTheme" variant="ghost" size="icon"
                     class="text-muted-foreground/85 app-no-drag hover:bg-transparent">
