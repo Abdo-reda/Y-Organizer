@@ -1,21 +1,20 @@
 # Changelog
 
 ## [UPCOMING] - TODO
+- Check ToDo file.
 
-- MAC SUPPORT //not even working on mac
-	- dragging on mac
-	- transparency on mac
-- create web app 
-	- indexdb + backup option & a lots of things
-- maybe hide time indicator when on other day?
-- logo of installer & installer customization
-- //make dropdown autocomplete --> I think use comboxbox for activities.. not sure about this one
-- a way to Plan sessions tasks
-- add a built-in changelog view...
-- rename fitness to health & change icon //will require huge changes in db and stuff.. i will not do it...
-- TODO!!!! when renaming activities, refetch dependencies... or update dependecies.
+## [v0.10.1] - 2026-12-18
 
-## [v0.10.0] - 2026-01-01 
+### Fixed
+- Bugs related to active task and animations in the now popup.
+- Bug where goals weren't updated when done in the now popup.
+
+### Changed
+- Better view of goals done in monthly view.
+- Better view of tasks done in monthly view.
+- Better animation in the monthly and week views.
+
+## [v0.10.0] - 2026-12-12
 
 ### Added
 - Finally added a popup to manage the current session with a pomodoro timer.
@@ -23,7 +22,7 @@
 
 ### Fixed
 - Lots of small fixes related to updating goals and their states & points.
-- Dragging in FocusMode didn't work. now fixed
+- Dragging in FocusMode didn't work. now fixed.
 
 ### Changed
 - Better handling of archived goals & completed goals.
