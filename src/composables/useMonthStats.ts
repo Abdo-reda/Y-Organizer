@@ -3,7 +3,6 @@ import type { ISession } from "@/core/interfaces/entities/ISession";
 import type { ITask } from "@/core/interfaces/entities/ITask";
 import { DateTime } from "luxon";
 
-/** The few goal fields the month cards read. Your monthly goal objects already have them. */
 export interface IMonthGoal {
 	id?: number;
 	title: string;
@@ -12,7 +11,6 @@ export interface IMonthGoal {
 	status: GoalStatusEnum;
 }
 
-
 export interface IMonthDay {
 	date: DateTime;
 	iso: string;
@@ -20,10 +18,8 @@ export interface IMonthDay {
 	isToday: boolean;
 	isFuture: boolean;
 	sessions: ISession[];
-	/** Tasks done in this day's sessions. */
 	tasks: ITask[];
 	hours: number;
-	/** Goals that had at least one task done this day. */
 	goalIds: number[];
 	activityHours: Record<string, number>;
 }

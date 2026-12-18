@@ -18,13 +18,16 @@
 ## [v0.10.0] - 2026-01-01 
 
 ### Added
-- Finally added a popup to manage the current session.
+- Finally added a popup to manage the current session with a pomodoro timer.
+- Added a monthly view!
 
 ### Fixed
 - Lots of small fixes related to updating goals and their states & points.
+- Dragging in FocusMode didn't work. now fixed
 
 ### Changed
 - Better handling of archived goals & completed goals.
+- Weekly view now supports editing and adding of sessions.
 - Made dynamic theme a bit more accurate, the light theme is now on between (5:00-17:00), instead of toggeling at noon (12:00).
 - Removed some remaning app-drag utility classes and used tauri built in data attribute [data-tauri-drag-region].
 

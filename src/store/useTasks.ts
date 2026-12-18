@@ -5,18 +5,28 @@ import { ITask } from "@/core/interfaces/entities/ITask";
 import { DateTime } from "luxon";
 import { TaskStatusEnum } from "@/core/enums/taskStatusEnum";
 import useMonthlyGoals from "./useMonthlyGoals";
-import { notifyTasksChanged } from "@/composables/useSync";
+import { notifyGoalsChanged, notifyTasksChanged } from "@/composables/useSync";
 
 const tasks = reactive<ITask[]>([]);
 
 export default function useTasks() {
 	const storageService = inject(StorageServiceKey)!;
-    const {monthlyGoals, updateGoalPoints} = useMonthlyGoals();
+    const { monthlyGoals, fetchGoals, updateGoalPoints } = useMonthlyGoals();
 
 	async function fetchTasks(day: DateTime) {
 		LoggingService.log("fetching tasks...");
-		tasks.length = 0;
-		Object.assign(tasks, await storageService.getTasks(day));
+		const fetchedTasks = await storageService.getTasks(day);
+		const fetchedIds = new Set(fetchedTasks.map((task) => task.id));
+
+		for (let i = tasks.length - 1; i >= 0; i--) {
+			if (!fetchedIds.has(tasks[i].id)) tasks.splice(i, 1);
+		}
+
+		fetchedTasks.forEach((task) => {
+			const existingTask = tasks.find((currentTask) => currentTask.id === task.id);
+			if (existingTask) Object.assign(existingTask, task);
+			else tasks.push(task);
+		});
 	}
 
 	async function createTask(task: ITask) {
@@ -26,22 +36,30 @@ export default function useTasks() {
 		notifyTasksChanged();
 	}
 
-	async function updateTask(id: number | undefined, task: ITask) {
+	async function updateTask(id: number | undefined, task: ITask, notify = true) {
 		if (!id) return;
 		LoggingService.log("updating task...", task);
 		const oldTask = tasks.find((t) => t.id === id);
 		if (!oldTask) return;
 		Object.assign(oldTask, task);
 		await storageService.updateTask(id, task);
-		notifyTasksChanged();
+		if (notify) notifyTasksChanged();
 	}
 
 	async function completeTask(task: ITask) {
 		task.status = TaskStatusEnum.COMPLETED;
 		task.completedDay = DateTime.now().toISODate();
-		await updateTask(task.id, task);
-        const taskGoal = monthlyGoals.find(g => g.id === task.goal);
-        if (taskGoal) await updateGoalPoints(taskGoal, task.points);
+		await updateTask(task.id, task, false);
+		let taskGoal = monthlyGoals.find((goal) => goal.id === task.goal);
+		if (!taskGoal && task.goal) {
+			await fetchGoals();
+			taskGoal = monthlyGoals.find((goal) => goal.id === task.goal);
+		}
+		if (taskGoal) {
+			await updateGoalPoints(taskGoal, task.points);
+			notifyGoalsChanged();
+		}
+		notifyTasksChanged();
 	}
 
 	async function toggleArchiveTask(task: ITask) {
@@ -54,9 +72,13 @@ export default function useTasks() {
 		LoggingService.log("Uncompleting a task...");
 		task.status = TaskStatusEnum.PENDING;
 		task.completedDay = "",
-		await updateTask(task.id, task);
+		await updateTask(task.id, task, false);
         const taskGoal = monthlyGoals.find(g => g.id === task.goal);
-        if (taskGoal) await updateGoalPoints(taskGoal, -task.points);
+        if (taskGoal) {
+			await updateGoalPoints(taskGoal, -task.points);
+			notifyGoalsChanged();
+		}
+		notifyTasksChanged();
 	}
 
 	async function deleteTask(id: number | undefined) {

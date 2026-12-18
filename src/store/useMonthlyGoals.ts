@@ -12,8 +12,18 @@ export default function useMonthlyGoals() {
 
 	async function fetchGoals() {
 		LoggingService.log("fetching monthly goals...");
-		monthlyGoals.length = 0;
-		Object.assign(monthlyGoals, await storageService.getGoals());
+		const fetchedGoals = await storageService.getGoals();
+		const fetchedIds = new Set(fetchedGoals.map((goal) => goal.id));
+
+		for (let i = monthlyGoals.length - 1; i >= 0; i--) {
+			if (!fetchedIds.has(monthlyGoals[i].id)) monthlyGoals.splice(i, 1);
+		}
+
+		fetchedGoals.forEach((goal) => {
+			const existingGoal = monthlyGoals.find((currentGoal) => currentGoal.id === goal.id);
+			if (existingGoal) Object.assign(existingGoal, goal);
+			else monthlyGoals.push(goal);
+		});
 	}
 
 	async function createGoal(monthlyGoal: IGoal) {
@@ -39,7 +49,7 @@ export default function useMonthlyGoals() {
 
 	async function updateGoalPoints(goal: IGoal, points: number) {
 		handlePointsChange(goal, points);
-		updateGoal(goal.id, goal);
+		await updateGoal(goal.id, goal);
 	}
 
 	async function deleteGoal(id: number | undefined) {

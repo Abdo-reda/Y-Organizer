@@ -93,7 +93,7 @@ async function closePopup() {
 		</div>
 
 		<!-- Session and active task -->
-		<div v-auto-animate class="flex min-w-0 flex-1 select-none flex-col gap-1">
+		<div class="flex min-w-0 flex-1 select-none flex-col gap-1">
 			<div key="info" class="min-w-0">
 				<div class="flex items-center gap-2">
 					<p class="min-w-0 truncate text-sm font-extrabold text-primary" :class="{ capitalize: currentSession }">
@@ -116,36 +116,38 @@ async function closePopup() {
 			</div>
 
 			<template v-if="currentSession">
-				<div v-if="activeTask" key="task" @contextmenu.prevent="handleTaskSecondary($event, activeTask)" class="relative bg-accent flex h-8 items-center gap-2 rounded-md px-1 ring ring-primary">
-					<Button
-						@click.stop="markTaskCompleted(activeTask)"
-						variant="ghost"
-						size="icon"
-						class="size-6 app-no-drag shrink-0 border border-muted-foreground/85 text-muted-foreground/85"
-					>
-						<CheckIcon class="size-3.5" />
-					</Button>
-					<p class="min-w-0 flex-1 truncate pr-4 text-sm font-semibold text-foreground/75">{{ activeTask.title }}</p>
-					<div class="absolute right-2 top-1/2 -translate-y-1/2">
-						<ZapIcon class="size-3 fill-primary stroke-transparent" />
-						<div class="absolute top-0 size-3 animate-ping rounded-full bg-primary/50"></div>
+				<div v-auto-animate class="relative h-8">
+					<div v-if="activeTask" :key="activeTask.id" @contextmenu.prevent="handleTaskSecondary($event, activeTask)" class="app-no-drag absolute inset-0 flex items-center gap-2 rounded-md bg-accent px-1 ring ring-primary">
+						<Button
+							@click.stop="markTaskCompleted(activeTask)"
+							variant="ghost"
+							size="icon"
+							class="size-6 app-no-drag shrink-0 border border-muted-foreground/85 text-muted-foreground/85"
+						>
+							<CheckIcon class="size-3.5" />
+						</Button>
+						<p class="min-w-0 flex-1 truncate pr-4 text-sm font-semibold text-foreground/75">{{ activeTask.title }}</p>
+						<div class="absolute right-2 top-1/2 -translate-y-1/2">
+							<ZapIcon class="size-3 fill-primary stroke-transparent" />
+							<div class="absolute top-0 size-3 animate-ping rounded-full bg-primary/50"></div>
+						</div>
 					</div>
-				</div>
 
-				<div
-					v-if="!activeTask"
-					key="add"
-					class="app-no-drag flex h-8 items-center gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 px-2 text-muted-foreground/75 transition-colors focus-within:border-primary focus-within:text-primary hover:border-primary hover:text-primary"
-				>
-					<PlusIcon class="size-4 shrink-0" />
-					<input
-						v-model="newTitle"
-						@keydown.enter="addTask"
-						type="text"
-						:spellcheck="false"
-						placeholder="Add Task"
-						class="min-w-0 flex-1 select-text bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
-					/>
+					<div
+						v-if="!activeTask"
+						key="add"
+						class="app-no-drag absolute inset-0 flex items-center gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 px-2 text-muted-foreground/75 transition-colors focus-within:border-primary focus-within:text-primary hover:border-primary hover:text-primary"
+					>
+						<PlusIcon class="size-4 shrink-0" />
+						<input
+							v-model="newTitle"
+							@keydown.enter="addTask"
+							type="text"
+							:spellcheck="false"
+							placeholder="Add Task"
+							class="min-w-0 flex-1 select-text bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
+						/>
+					</div>
 				</div>
 			</template>
 		</div>

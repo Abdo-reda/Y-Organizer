@@ -6,7 +6,7 @@ import useDayState from "@/store/useDayState";
 import useMonthlyGoals from "@/store/useMonthlyGoals";
 import useSettings from "@/store/useSettings";
 import useTasks from "@/store/useTasks";
-import { useActivitySync, useTaskSync } from "@/composables/useSync";
+import { useActivitySync, useGoalsSync, useTaskSync } from "@/composables/useSync";
 import { onBeforeMount, watch } from "vue";
 import DayView from "./DayView.vue";
 import WeekView from "./WeekView.vue";
@@ -22,6 +22,7 @@ const { fetchActivities } = useActivity();
 const { fetchTasks } = useTasks();
 const { fetchGoals } = useMonthlyGoals();
 useTaskSync(() => fetchTasks(selectedDay.value));
+useGoalsSync(() => fetchGoals());
 useActivitySync(() => fetchActivities());
 
 await fetchSettings();

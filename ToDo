@@ -1,10 +1,10 @@
 //---- Additional Features
-- Focus Mode
-- Popup for the now card... (small window)
-- hold and drag over slots to add a session that spans multiple slots
-- Monthly view
+- ENHANCEMENT: enhance month view ... number of dots and their colors reflect goals (top right)
+- ENAHNCEMENT: number of checks and their colors reflect tasks (bottom left)
+- BUG: todo task in popup don't reflect goals.
+- ENHANCEMENT: the popup design is shit. we can enhance it for sure.
+- FEATURE: hold and drag over slots to add a session that spans multiple slots
 - Better handling of tasks and categories of tasks and maybe a task view
-- Better hanling of monthly goals maybe?
 
 //------ Enhancements
 - FEATURE: show task completion counts directly on session blocks.

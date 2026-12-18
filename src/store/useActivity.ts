@@ -14,7 +14,7 @@ export default function useActivity() {
 	async function fetchActivities() {
 		LoggingService.log("fetching activities...")
 		activities.length = 0;
-		Object.assign(activities, (await storageService.getActivities()));
+		Object.assign(activities, await storageService.getActivities());
 	}
 
 	async function createActivity(activity: IActivity) {

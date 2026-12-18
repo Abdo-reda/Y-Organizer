@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import useMonthStats, { type IMonthDay, type IMonthGoal } from "@/composables/useMonthStats";
-
 import { PopoverContent } from "@/components/ui/popover";
 import type { ITask } from "@/core/interfaces/entities/ITask";
 import useActivity from "@/store/useActivity";
-
 import { CheckCheckIcon, CircleDotIcon } from "lucide-vue-next";
-
 import { computed } from "vue";
 
 interface IMonthDayPreviewPopoverProps {
@@ -27,15 +24,29 @@ const activitySegments = computed(() => {
 	return Object.entries(props.day.activityHours)
 		.sort((a, b) => b[1] - a[1])
 		.map(([name, hours]) => {
-			const segment = { name, hours, offset, ratio: total ? (hours * 100) / total : 0 };
+			const segment = { 
+				name, 
+				hours, 
+				offset, 
+				ratio: total ? (hours * 100) / total : 0, 
+				color: activityColor(name) ?? 'var(--primary)'
+			};
 			offset += segment.ratio;
 			return segment;
 		});
 });
 
-const activityColor = (name: string) => activities.find((activity) => activity.name === name)?.color;
-const goalOf = (task: ITask) => props.goals.find((goal) => task.goal && goal.id === task.goal);
-const taskColor = (task: ITask) => activityColor(task.activity || goalOf(task)?.activity || "");
+function activityColor(name: string) {
+	return activities.find((activity) => activity.name === name)?.color;
+} 
+
+function goalOf(task: ITask) {
+	return props.goals.find((goal) => task.goal && goal.id === task.goal);
+}
+
+function taskColor(task: ITask) {
+	return activityColor(task.activity || goalOf(task)?.activity || "");
+} 
 </script>
 
 <template>
@@ -65,7 +76,7 @@ const taskColor = (task: ITask) => activityColor(task.activity || goalOf(task)?.
 							stroke-linecap="butt"
 							:stroke-dasharray="`${(segment.ratio / 100) * 263.9} 263.9`"
 							:stroke-dashoffset="-(263.9 * segment.offset) / 100"
-							:style="{ color: activityColor(segment.name) ?? 'var(--primary)' }"
+							:style="{ color: segment.color }"
 						/>
 					</svg>
 					<div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -75,7 +86,7 @@ const taskColor = (task: ITask) => activityColor(task.activity || goalOf(task)?.
 				</div>
 				<div v-if="activitySegments.length" class="grid w-full grid-cols-2 gap-x-3 gap-y-1">
 					<div v-for="segment in activitySegments" :key="segment.name" class="flex min-w-0 items-center gap-1.5 text-xs">
-						<span class="size-2 shrink-0 rounded-full" :style="{ backgroundColor: activityColor(segment.name) ?? 'var(--primary)' }"></span>
+						<span class="size-2 shrink-0 rounded-full" :style="{ backgroundColor: segment.color }"></span>
 						<span class="truncate">{{ segment.name }}</span>
 						<span class="ml-auto text-muted-foreground">{{ segment.hours }}h</span>
 					</div>

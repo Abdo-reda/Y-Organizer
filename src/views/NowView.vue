@@ -9,6 +9,7 @@ import { useCurrentTime } from "@/store/useCurrentTime";
 import useDaySessions from "@/store/useDaySessions";
 import useSettings from "@/store/useSettings";
 import useTasks from "@/store/useTasks";
+import { notifyTasksChanged } from "@/composables/useSync";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { CheckCheckIcon, CheckIcon, FullscreenIcon, NotepadTextIcon, PlusIcon, XIcon, ZapIcon } from "lucide-vue-next";
@@ -57,10 +58,16 @@ function handleOpenPopover(_event: MouseEvent, task?: ITask) {
 
 async function markTaskActive(task: ITask) {
 	if (task.status === TaskStatusEnum.ACTIVE) return;
-	if (activeSessionTask.value) {
-		updateTask(activeSessionTask.value.id, { ...activeSessionTask.value, status: TaskStatusEnum.PENDING });
-	}
-	updateTask(task.id, { ...task, status: TaskStatusEnum.ACTIVE });
+
+	const previousActiveTask = activeSessionTask.value;
+	if (previousActiveTask) previousActiveTask.status = TaskStatusEnum.PENDING;
+	task.status = TaskStatusEnum.ACTIVE;
+
+	await Promise.all([
+		previousActiveTask?.id ? updateTask(previousActiveTask.id, previousActiveTask, false) : Promise.resolve(),
+		updateTask(task.id, task, false),
+	]);
+	notifyTasksChanged();
 }
 
 function markTaskCompleted(task: ITask) {
