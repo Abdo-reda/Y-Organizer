@@ -1,7 +1,4 @@
 //---- Additional Features
-- ENHANCEMENT: enhance month view ... number of dots and their colors reflect goals (top right)
-- ENAHNCEMENT: number of checks and their colors reflect tasks (bottom left)
-- BUG: todo task in popup don't reflect goals.
 - ENHANCEMENT: the popup design is shit. we can enhance it for sure.
 - FEATURE: hold and drag over slots to add a session that spans multiple slots
 - Better handling of tasks and categories of tasks and maybe a task view
@@ -28,6 +25,18 @@
 
 
 //----- Ideas
+- MAC SUPPORT //not even working on mac
+	- dragging on mac
+	- transparency on mac
+- create web app 
+	- indexdb + backup option & a lots of things
+- maybe hide time indicator when on other day?
+- logo of installer & installer customization
+- //make dropdown autocomplete --> I think use comboxbox for activities.. not sure about this one
+- a way to Plan sessions tasks
+- add a built-in changelog view...
+- rename fitness to health & change icon //will require huge changes in db and stuff.. i will not do it...
+- TODO!!!! when renaming activities, refetch dependencies... or update dependecies.
 - an emtions card ... tracking metions like how we feel application
 - reflections/learnings card
 - game of life card
