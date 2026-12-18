@@ -5,7 +5,7 @@ import { Popover, PopoverAnchor } from "@/components/ui/popover";
 import type { ISession } from "@/core/interfaces/entities/ISession";
 import type { ITask } from "@/core/interfaces/entities/ITask";
 import useActivity from "@/store/useActivity";
-import { CircleDotIcon } from "lucide-vue-next";
+import { CheckCheckIcon, CircleDotIcon } from "lucide-vue-next";
 import { type DateTime } from "luxon";
 import { type ReferenceElement } from "reka-ui";
 import { computed, ref, shallowRef } from "vue";
@@ -42,6 +42,15 @@ function activityColor(name: string) {
 	return activities.find((activity) => activity.name === name)?.color;
 }
 
+function taskColor(task: ITask) {
+	return activityColor(task.activity) ?? "var(--primary)";
+}
+
+function goalColor(goalId: number) {
+	const goal = props.goals.find((item) => item.id === goalId);
+	return activityColor(goal?.activity ?? "") ?? "var(--primary)";
+}
+
 function activitySegments(day: IMonthDay) {
 	return Object.entries(day.activityHours);
 }
@@ -54,12 +63,11 @@ function activitySegments(day: IMonthDay) {
 				<PopoverAnchor :reference="popoverAnchor" />
 				<MonthDayPreviewPopover v-if="previewDay" :day="previewDay" :goals="goals" />
 			</Popover>
-
 			<div class="grid grid-cols-7 gap-2">
 				<p v-for="weekday in weekdays" :key="weekday" class="py-1 text-center text-xs font-semibold text-muted-foreground">{{ weekday }}</p>
 			</div>
 
-			<div class="grid min-h-0 flex-1 grid-cols-7 gap-2" :style="{ gridTemplateRows: `repeat(${weekCount}, minmax(0, 1fr))` }">
+			<div class="grid min-h-0 flex-1 grid-cols-7 gap-2" :style="{ gridTemplateRows: `repeat(${weekCount}, minmax(0, 1fr))` }" v-auto-animate>
 				<template v-for="day in days" :key="day.iso">
 					<button
 						v-if="day.inMonth"
@@ -72,11 +80,13 @@ function activitySegments(day: IMonthDay) {
 							<span :class="day.isToday ? 'flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground' : 'text-sm font-semibold'">
 								{{ day.date.day }}
 							</span>
-							<CircleDotIcon v-if="day.goalIds.length" class="size-4 text-primary" />
+							<div class="flex gap-0.5">
+								<CircleDotIcon v-for="goalId in day.goalIds" :key="goalId" class="size-4" :style="{ color: goalColor(goalId) }" />
+							</div>
 						</div>
 
 						<div class="flex flex-1 flex-col items-center justify-center gap-2">
-							<div class="flex h-2 w-full overflow-hidden rounded-full border border-dashed border-muted-foreground/40 bg-muted/20">
+							<div class="flex h-2 w-full overflow-hidden rounded-full border border-muted-foreground/25 bg-muted/20">
 								<span
 									v-for="([activity, hours], index) in activitySegments(day)"
 									:key="activity"
@@ -85,13 +95,17 @@ function activitySegments(day: IMonthDay) {
 								/>
 							</div>
 							<div class="flex h-4 items-center justify-center gap-1 text-center">
-								<span v-if="day.tasks.length" class="text-xs font-semibold text-foreground">{{ day.tasks.length }} tasks</span>
-								<span v-if="day.tasks.length && day.hours" class="text-xs text-muted-foreground">·</span>
 								<span v-if="day.hours" class="text-xs font-medium text-muted-foreground">{{ day.hours }}h</span>
 							</div>
 						</div>
+
+						<div class="flex items-center justify-between h-4">
+							<div class="flex gap-0.5">
+								<CheckCheckIcon v-for="task in day.tasks" :key="task.id" class="size-4 shrink-0 text-foreground" :style="{ color: taskColor(task) }" />
+							</div>
+						</div>
 					</button>
-					<div v-else class="rounded-lg border border-transparent p-2 text-sm font-semibold text-muted-foreground/30">{{ day.date.day }}</div>
+					<div v-else class="rounded-lg border border-foreground/5 p-2 text-sm font-semibold text-muted-foreground/30">{{ day.date.day }}</div>
 				</template>
 			</div>
 		</CardContent>

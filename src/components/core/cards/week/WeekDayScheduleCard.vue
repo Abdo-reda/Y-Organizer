@@ -111,7 +111,7 @@ onMounted(() => {
 				<span class="text-xs mx-2">{{ `${date.monthShort} ${date.day}` }}</span>
 			</p>
 		</div>
-		<div @contextmenu.prevent ref="schedule-container" class="!h-full grid-stack flex-1 relative mx-0.5">
+		<div @contextmenu.prevent ref="schedule-container" class="!h-full grid-stack flex-1 relative mx-0.5" v-auto-animate>
 			<div class="absolute h-full w-full flex flex-col p-0.5 gap-1.5">
 				<div v-for="i in 24" :key="i" @click="openSessionPopover($event, i - 1)" class="flex-1 group">
 					<div

@@ -1,6 +1,6 @@
 import { onUnmounted } from "vue";
 
-type SyncKey = "y-tasks-changed" | "y-activities-changed" | "y-sessions-changed";
+type SyncKey = "y-tasks-changed" | "y-activities-changed" | "y-sessions-changed" | "y-goals-changed";
 type SyncCallback = () => void | Promise<void>;
 
 function notify(key: SyncKey) {
@@ -40,4 +40,12 @@ export function notifySessionsChanged() {
 
 export function useSessionSync(callback: SyncCallback) {
 	listen("y-sessions-changed", callback);
+}
+
+export function notifyGoalsChanged() {
+	notify("y-goals-changed");
+}
+
+export function useGoalsSync(callback: SyncCallback) {
+	listen("y-goals-changed", callback);
 }
